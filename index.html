@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Vibecoding Clicker Game</title>
+    <style>
+        /* I spent like 30 minutes just trying to get these boxes to line up side by side. 
+     Using floats because flexbox was too confusing. */
+
+        body {
+            background-color: #1e1e1e;
+            color: #00ff00;
+            /* Hacker green! */
+            font-family: "Courier New", Courier, monospace;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ffffff;
+        }
+
+        /* The main clicking area */
+        #click-area {
+            border: 3px dashed #00ff00;
+            width: 40%;
+            height: 400px;
+            float: left;
+            /* Found this on a forum from 2012 */
+            margin-left: 5%;
+            background-color: #000000;
+        }
+
+        /* The store area */
+        #store-area {
+            border: 3px solid white;
+            width: 40%;
+            height: 400px;
+            float: right;
+            margin-right: 5%;
+            background-color: #222222;
+        }
+
+        /* A giant button to click hehe */
+        #main-button {
+            background-color: #00ff00;
+            color: black;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 20px 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 50px;
+        }
+
+        #main-button:active {
+            background-color: darkgreen;
+            /* Makes it feel like you are actually pressing it */
+        }
+
+        .upgrade-btn {
+            background-color: gray;
+            color: white;
+            padding: 10px;
+            margin: 10px;
+            width: 80%;
+            cursor: pointer;
+        }
+
+        /* To clear the floats so the page doesn't break */
+        .clear {
+            clear: both;
+        }
+
+        #notification {
+            color: yellow;
+            font-size: 18px;
+            height: 25px;
+            /* Hardcoding height so the page doesn't jump */
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Welcome to Vibecoding</h1>
+    <p>Click to write lines of code. SO COOL RIGHT?Buy upgrades to code faster.</p>
+
+    <p id="notification"></p>
+    <div id="click-area">
+        <h2>Your Project</h2>
+        <p style="font-size: 20px;">Lines of Code: <span id="loc-display"
+                style="font-size: 30px; font-weight: bold; color: white;">0</span></p>
+        <p>Lines per second: <span id="lps-display">0</span></p>
+
+        <button id="main-button" onclick="clickCode()">⌨️ WRITE CODE ⌨️</button>
+    </div>
+
+    <div id="store-area">
+        <h2>Upgrades Store</h2>
+
+        <div style="border-bottom: 1px solid gray; padding-bottom: 10px;">
+            <h3>Better Keyboard</h3>
+            <p>Clicking gives +1 extra line.</p>
+            <button class="upgrade-btn" onclick="buyKeyboard()">Buy for <span id="kb-price">50</span> lines</button>
+            <p style="font-size: 12px;">Owned: <span id="kb-owned">0</span></p>
+        </div>
+
+        <div>
+            <h3>Hire a Noob Coder</h3>
+            <p>Automatically writes 1 line per second.</p>
+            <button class="upgrade-btn" onclick="buyNoob()">Buy for <span id="noob-price">100</span> lines</button>
+            <p style="font-size: 12px;">Owned: <span id="noob-owned">0</span></p>
+        </div>
+    </div>
+
+    <div class="clear"></div>
+
+    <br><br>
+    <p style="color: gray; font-size: 12px;">Took me forever to make the auto-coder work...</p>
+    <script>
+        // --- ALL MY VARIABLES ---
+        // There are so many variables here. I hope I don't mix them up.
+        var linesOfCode = 0;
+
+        // Clicking stats
+        var linesPerClick = 1;
+        var keyboardPrice = 50;
+        var keyboardsOwned = 0;
+
+        // Auto stats
+        var autoLinesPerSecond = 0;
+        var noobPrice = 100;
+        var noobsOwned = 0;
+
+        // --- MAIN CLICK FUNCTION ---
+        function clickCode() {
+            linesOfCode = linesOfCode + linesPerClick;
+            updateScreen(); // I put this in a separate function so I don't have to copy-paste it 100 times
+        }
+
+        // --- STORE FUNCTIONS ---
+        // I am copying and pasting this function for every upgrade. There is definitely a better way.
+
+        function buyKeyboard() {
+            if (linesOfCode >= keyboardPrice) {
+                // Pay for it
+                linesOfCode = linesOfCode - keyboardPrice;
+
+                // Give the upgrade
+                keyboardsOwned = keyboardsOwned + 1;
+                linesPerClick = linesPerClick + 1; // Now you get more per click
+
+                // Make the next one more expensive (math is hard)
+                keyboardPrice = Math.round(keyboardPrice * 1.5);
+
+                document.getElementById("notification").innerHTML = "Upgraded keyboard!";
+                setTimeout(clearNotification, 2000);
+
+                updateScreen();
+            } else {
+                document.getElementById("notification").innerHTML = "Not enough lines of code!";
+                setTimeout(clearNotification, 2000);
+            }
+        }
+
+        function buyNoob() {
+            if (linesOfCode >= noobPrice) {
+                linesOfCode = linesOfCode - noobPrice;
+
+                noobsOwned = noobsOwned + 1;
+                autoLinesPerSecond = autoLinesPerSecond + 1;
+
+                noobPrice = Math.round(noobPrice * 1.5);
+
+                document.getElementById("notification").innerHTML = "Hired a noob!";
+                setTimeout(clearNotification, 2000);
+
+                updateScreen();
+            } else {
+                document.getElementById("notification").innerHTML = "Not enough lines of code!";
+                setTimeout(clearNotification, 2000);
+            }
+        }
+
+        // --- HELPER FUNCTIONS ---
+        function clearNotification() {
+            document.getElementById("notification").innerHTML = "";
+        }
+
+        // This updates all the numbers on the screen at once
+        function updateScreen() {
+            document.getElementById("loc-display").innerHTML = linesOfCode;
+            document.getElementById("lps-display").innerHTML = autoLinesPerSecond;
+
+            document.getElementById("kb-price").innerHTML = keyboardPrice;
+            document.getElementById("kb-owned").innerHTML = keyboardsOwned;
+
+            document.getElementById("noob-price").innerHTML = noobPrice;
+            document.getElementById("noob-owned").innerHTML = noobsOwned;
+        }
+
+        // --- THE GAME LOOP (Took me  10 minutes to figure this out) ---
+        // This runs every 1000 milliseconds (1 second) to give passive income
+        setInterval(function () {
+            if (autoLinesPerSecond > 0) {
+                linesOfCode = linesOfCode + autoLinesPerSecond;
+                updateScreen();
+            }
+        }, 1000);
+
+    </script>
+
+</body>
+
+</html>
